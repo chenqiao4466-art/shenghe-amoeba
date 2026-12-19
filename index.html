@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>盛和塾25级26班经营核算</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#f5f7fa;color:#1a1a1a;margin:0;padding:12px;line-height:1.5}
+.box{max-width:480px;margin:0 auto;background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h1{font-size:20px;color:#1F4E79;text-align:center;margin:8px 0 4px}
+h2{font-size:16px;color:#1F4E79;border-bottom:1px solid #eee;padding-bottom:6px;margin:0 0 12px}
+label{display:block;font-size:14px;margin:8px 0 4px}
+input,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:15px;box-sizing:border-box;background:#fafafa}
+button{width:100%;padding:12px;background:#1F4E79;color:#fff;border:none;border-radius:8px;font-size:16px;margin-top:8px}
+.notice{background:#fff8e6;border-left:4px solid #f5a623;padding:10px;font-size:13px;color:#664d00;border-radius:6px;margin-bottom:12px}
+.metric{background:#f8fafc;border-radius:8px;padding:10px 12px;margin:8px 0;border:1px solid #e8eef5}
+.metric-row{display:flex;justify-content:space-between;align-items:center}
+.val{font-weight:700;font-size:18px}
+.detail{font-size:13px;color:#555;margin-top:8px;padding-top:8px;border-top:1px dashed #ddd;display:none}
+.big{background:#1F4E79;color:#fff;text-align:center;padding:16px;border-radius:10px;margin:12px 0}
+.big .n{font-size:32px;font-weight:700}
+.status{font-size:12px;padding:2px 8px;border-radius:10px}
+.green{background:#e6f4ea;color:#137333}
+.yellow{background:#fff3cd;color:#856404}
+.red{background:#fce8e6;color:#c5221f}
+.hidden{display:none}
+footer{text-align:center;font-size:12px;color:#999;padding:16px 0}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>盛和塾25级26班经营核算</h1>
+  <p style="text-align:center;font-size:13px;color:#666">稻盛和夫 · 阿米巴经营工具</p>
+</div>
+
+<div id="pwdBox" class="box">
+  <p style="text-align:center">本工具仅限本人使用</p>
+  <input type="password" id="pwd" placeholder="请输入访问密码">
+  <button onclick="enter()">进入</button>
+</div>
+
+<div id="app" class="hidden">
+  <div class="notice"><strong>保密提醒：</strong>本页面纯前端计算，数据仅保存在您的浏览器中，不会上传服务器。请勿截图或转发已填写的数据。</div>
+
+  <div class="box">
+    <h2>数据录入</h2>
+    <label>核算期间</label>
+    <input id="period" value="2026年12月">
+    <label>主营业务收入（元）</label>
+    <input type="number" id="revenue">
+    <label>其他业务收入（元）</label>
+    <input type="number" id="other" value="0">
+    <label>内部成本合计（元）</label>
+    <input type="number" id="internal" placeholder="材料、房租、水电、办公等（不含人工）">
+    <label>职员工资+福利（元）</label>
+    <input type="number" id="labor">
+    <label>税费合计（元）</label>
+    <input type="number" id="tax" value="0">
+    <label>股东分红比例（%）</label>
+    <input type="number" id="divRate" value="0" step="0.1">
+    <label>投入人数</label>
+    <input type="number" id="people">
+    <label>总工时（小时）</label>
+    <input type="number" id="hours">
+    <button onclick="calc()">开始核算</button>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="big">
+      <div>单位时间附加值</div>
+      <div class="n" id="unit">-</div>
+      <div>元 / 小时</div>
+    </div>
+
+    <div class="box">
+      <h2>点击查看详情</h2>
+      <div class="metric" onclick="show(this)">
+        <div class="metric-row"><span>总收入</span><span class="val" id="totRev">-</span></div>
+        <div class="detail">总收入 = 主营业务收入 + 其他业务收入</div>
+      </div>
+      <div class="metric" onclick="show(this)">
+        <div class="metric-row"><span>内部成本</span><span class="val" id="showInt">-</span></div>
+        <div class="detail">内部成本 = 材料、房租、水电、办公、外包等（不含人工工资）</div>
+      </div>
+      <div class="metric" onclick="show(this)">
+        <div class="metric-row"><span>经营附加值</span><span class="val" id="added">-</span></div>
+        <div class="detail">经营附加值 = 总收入 − 内部成本</div>
+      </div>
+      <div class="metric" onclick="show(this)">
+        <div class="metric-row"><span>公司水库</span><span class="val" id="res">-</span></div>
+        <div class="detail">公司水库 = 经营附加值 − 人工 − 税费 − 股东分红<br>建议占附加值比例 ≥ 20%</div>
+      </div>
+      <div class="metric" onclick="show(this)">
+        <div class="metric-row"><span>水库占比</span><span class="val" id="resRate">-</span></div>
+        <div class="detail">水库占比 = 公司水库 ÷ 经营附加值</div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>红绿灯</h2>
+      <p>单位时间附加值：<span id="s1" class="status"></span></p>
+      <p>附加值率：<span id="s2" class="status"></span></p>
+      <p>水库占比：<span id="s3" class="status"></span></p>
+      <p>分红占比：<span id="s4" class="status"></span></p>
+    </div>
+
+    <div class="box">
+      <h2>行动方案</h2>
+      <label>行动方案</label>
+      <textarea id="action" rows="2"></textarea>
+      <label>执行人</label>
+      <input id="who">
+      <label>行动时间</label>
+      <input id="when">
+      <label>跟进反馈</label>
+      <textarea id="feed" rows="2"></textarea>
+    </div>
+  </div>
+</div>
+
+<footer>盛和塾25级26班 · 仅限内部使用</footer>
+
+<script>
+function enter(){
+  if(document.getElementById("pwd").value==="shenghe2026"){
+    document.getElementById("pwdBox").className="hidden";
+    document.getElementById("app").className="";
+  }else{alert("密码错误");}
+}
+function show(el){
+  var d=el.querySelector(".detail");
+  d.style.display=d.style.display==="block"?"none":"block";
+}
+function calc(){
+  var rev= +document.getElementById("revenue").value||0;
+  var oth= +document.getElementById("other").value||0;
+  var inn= +document.getElementById("internal").value||0;
+  var lab= +document.getElementById("labor").value||0;
+  var tax= +document.getElementById("tax").value||0;
+  var dr = +document.getElementById("divRate").value||0;
+  var hrs= +document.getElementById("hours").value||0;
+
+  var total=rev+oth;
+  var added=total-inn;
+  var divAmt=added*(dr/100);
+  var unit=hrs>0?added/hrs:0;
+  var res=added-lab-tax-divAmt;
+  var resR=added>0?res/added:0;
+  var addR=total>0?added/total:0;
+  var divR=added>0?divAmt/added:0;
+
+  document.getElementById("totRev").innerText=Math.round(total).toLocaleString();
+  document.getElementById("showInt").innerText=Math.round(inn).toLocaleString();
+  document.getElementById("added").innerText=Math.round(added).toLocaleString();
+  document.getElementById("unit").innerText=unit.toFixed(1);
+  document.getElementById("res").innerText=Math.round(res).toLocaleString();
+  document.getElementById("resRate").innerText=(resR*100).toFixed(1)+"%";
+
+  setS("s1", unit>=50?"优秀":unit>=30?"良好":"偏低", unit>=30?"green":"red");
+  setS("s2", addR>=0.5?"优秀":addR>=0.35?"良好":"偏低", addR>=0.35?"green":"red");
+  setS("s3", resR>=0.2?"达标≥20%":"偏低<20%", resR>=0.2?"green":"red");
+  setS("s4", divR<=0.3?"合理":"偏高", divR<=0.3?"green":"yellow");
+
+  document.getElementById("result").className="";
+}
+function setS(id,txt,cls){
+  var e=document.getElementById(id);
+  e.innerText=txt;
+  e.className="status "+cls;
+}
+</script>
+</body>
+</html>
